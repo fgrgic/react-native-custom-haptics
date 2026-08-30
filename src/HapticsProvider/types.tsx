@@ -5,7 +5,7 @@ export type HapticImpactStrength = 'light' | 'medium' | 'heavy';
 export type VibrateLength = 'vibrate' | number;
 
 /** Softer impact used for selection */
-export type HapticImpactSharpness = 'select';
+export type HapticImpactSharpness = 'select' | 'silence';
 
 /** All types of non-traditional vibrations */
 export type HapticImpact = HapticImpactStrength | HapticImpactSharpness;
