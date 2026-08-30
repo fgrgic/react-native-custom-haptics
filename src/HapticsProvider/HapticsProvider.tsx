@@ -51,7 +51,13 @@ const HapticsProvider = ({ children }: IHapticsProvider) => {
           Vibration.vibrate();
           // Use native impact type
         } else {
-          await Haptics.impactAsync(getHapticImpactEnum(e));
+          if (e === 'select') {
+            await Haptics.selectionAsync();
+          } else if (e === 'silence') {
+            // do nothing
+          } else {
+            await Haptics.impactAsync(getHapticImpactEnum(e));
+          }
         }
         // Await for the pause
       } else {

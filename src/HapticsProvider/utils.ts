@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 export async function hapticsPattern(...pattern: Impact[]) {
   for (let i = 0; i < pattern.length; ++i) {
     const e = pattern[i];
+
     if (i % 2 === 0) {
       // Vibration length, always 400 for iOS
       if (typeof e === 'number') {
@@ -17,6 +18,8 @@ export async function hapticsPattern(...pattern: Impact[]) {
       } else {
         if (e === 'select') {
           await Haptics.selectionAsync();
+        } else if (e === 'silence') {
+          // do nothing
         } else {
           await Haptics.impactAsync(getHapticImpactEnum(e));
         }
