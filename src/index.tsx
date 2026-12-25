@@ -1,9 +1,6 @@
-import { HapticsProvider, useHaptics } from './HapticsProvider';
-import { Impact, HapticsOptions } from './HapticsProvider/types';
-
-export {
-  HapticsProvider,
-  useHaptics,
+export { play, stop } from './playback';
+export { HapticsProvider, useHaptics } from './HapticsProvider';
+export type {
   Impact as HapticImpactType,
   HapticsOptions,
-};
+} from './HapticsProvider/types';

@@ -1,164 +1,71 @@
 # react-native-custom-haptics
 
-Custom haptic patterns for React Native. Built on top of `expo-haptics` package.
+Play a sequence of taps and pauses in Expo Go on iOS and Android. No provider, config plugin, or native build required.
 
-[Updating from previous versions](#updating)
+## Install
 
-## Installation
-
-This module uses `expo-haptics` as a peer dependency
-
-### npm
+In an Expo app with React 18 or later, run
 
 ```sh
-npm i -s expo expo-haptics
-npm i -s react-native-custom-haptics
+npx expo install expo-haptics
+npm install react-native-custom-haptics
 ```
 
-### yarn
+## Play a sequence
 
-```sh
-yarn add expo expo-haptics
-yarn add react-native-custom-haptics
-```
+```tsx
+import { Button } from 'react-native';
+import { play, stop } from 'react-native-custom-haptics';
 
-If you're using managed workflow, this is enough. For bare workflow you should also follow these [additional installation instructions](https://github.com/expo/expo/tree/main/packages/expo-haptics).
-
-## Usage
-
-Similar to React Native's Vibrate, `react-native-custom-haptics` uses an array that describes the pattern.
-
-```ts
-const SUCCESS_PATTERN = ['light', 300, 'light', 300, 'heavy'];
-```
-
-Every even index will be evaluated as a description of the impact, and every odd inded as a pause between the vibrations.
-
-```ts
-// App.tsx
-import { HapticsProvider } from 'react-native-custom-haptics';
-
-// ...
-
-const App = () => {
+export function Countdown() {
   return (
-    <HapticsProvider>
-      // <RestOfTheApp />
-    </HapticsProvider>
+    <>
+      <Button
+        title="Start"
+        onPress={() => play(['select', 1000, 'select', 1000, 'heavy'])}
+      />
+      <Button title="Stop" onPress={stop} />
+    </>
   );
-};
-```
-
-```ts
-// Screen.tsx
-import { useHaptics } from 'react-native-custom-haptics';
-
-const Screen = () => {
-  const { trigger, stop } = useHaptics();
-
-  React.useEffect(() => {
-    // stops the haptic pattern on cleanup
-    return () => stop();
-  }, []);
-
-  return (
-    <View>
-      <Button title="Press Me" onPress={() => trigger(SUCCESS_PATTERN)} />
-    </View>
-  );
-};
-
-export default App;
-```
-
-## Advanced Usage
-
-Define a set of constants for the haptic feedbacks inside the application:
-
-```ts
-// haptics.config.ts
-export const SUCCESS = ['light', 300, 'light', 400, 'heavy'];
-export const WARNING = ['light', 300, 'heavy', 300, 'light'];
-export const ERROR = ['heavy', 300, 400];
-```
-
-```ts
-// CustomButton.tsx
-// ...
-import { useHaptics } from 'react-native-custom-haptics';
-
-import * as patterns from '.../haptics.config'
-
-const PrimaryButton = () => {
-  const {trigger, stop} => useHaptics();
-
-  React.useEffect(() => () => stop(), [])
-
-  return (
-    <Pressable style={...} onPress={() => trigger(patterns.SUCCESS)}>
-      <Text>Press</Text>
-    </Pressable>
-  )
 }
-
-// ...
-
-export default PrimaryButton;
 ```
 
-## Package Exports
+The first tap fires immediately. After a second, you feel another tap. A heavy impact follows one second later.
 
-| name               | description                                                       |
-| ------------------ | ----------------------------------------------------------------- |
-| `HapticsProvider`  | wrapper for the app                                               |
-| `useHaptics`       | set of functions to trigger haptic patterns                       |
-| `HapticImpactType` | type of haptic impact. Read more [here](#impact-type).            |
-| `HapticsOptions`   | type of additional, optional options. Read more [here](#options). |
+## Patterns
 
-### `useHaptics`
+Alternate effects and pauses, starting with an effect. Each pause is a number of milliseconds.
 
-| exported value                                         | description                                                                                        |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `trigger(pattern: Impact[], options?: HapticsOptions)` | triggers a haptics pattern passed as an argument. [Impact Type](#impact-type), [options](#options) |
-| `stop()`                                               | stops running the pattern if any exists                                                            |
-| `isRunning`                                            | boolean that is `true` if any haptic pattern is currently running, `false` otherwise               |
+| Effect | What you feel |
+| --- | --- |
+| `'light'`, `'medium'`, `'heavy'` | An impact at the chosen strength |
+| `'select'` | A selection tick |
+| `'vibrate'` | A vibration lasting about 400 ms |
+| Number | A vibration of that many milliseconds on Android and about 400 ms on iOS |
 
-### Haptic Impact Type
+In `play([80, 150, 'light'])`, the first number sets the vibration length. The second sets the pause **after** the vibration.
 
-Impact can be:
+JavaScript timers control the pauses. Busy apps can delay taps. Hardware and system settings affect what you feel. Test on a physical phone.
 
-- `"light"`: light impact
-- `"medium"`: medium impact
-- `"heavy"`: heavy impact
-- `"vibrate"`: vibrate for 400ms (default value for Android and the only possible valuse for iOS)
-- `"select"`: select impact (softer)
-- `number`: set the length of vibration in `ms` on Android, iOS will always vibrate for 400ms.
+## Playback
 
-```ts
-type HapticImpactType =
-  | 'light'
-  | 'medium'
-  | 'heavy'
-  | 'vibrate'
-  | 'select'
-  | number;
-```
+- `play(pattern, options?)` starts a sequence and replaces any active one. Its promise resolves when playback finishes or stops. Invalid steps reject with a `TypeError`. Native failures also reject the promise.
+- `play(['heavy'], { platforms: ['android'] })` limits playback to Android. Empty patterns and excluded platforms leave current playback alone.
+- `stop()` cancels upcoming steps and requests cancellation of an active vibration. It cannot undo a tap already sent to the device.
+- `useHaptics()` returns `{ trigger, stop, isRunning }`. Use it when your UI needs playback state. `trigger` calls the same player as `play`.
 
-### Options
+TypeScript users can import `HapticImpactType` for a single step and `HapticsOptions` for playback options.
 
-`options` is an optional parameter in trigger function. It's an object of `HapticsOptions` type.
-| option | description | values |default |
-| --- | --- | --- | --- |
-|platforms|array containing platforms where the pattern should run|`'ios' \| 'android'[]`| `undefined` (runs on ios and android) |
+## Migrating from 1.x
 
-## Updating
+Remove the `HapticsProvider` wrapper when convenient. It still renders children. All screens now share one player, even across providers. Starting a new sequence interrupts the previous one. Call `stop()` on unmount if playback should end when you leave a screen.
 
-### `1.0.0`
+The hook requires React 18 or newer. Selection steps now use Expo's selection feedback. Vibrations finish before the next pause begins.
 
-If you were using the pre-release `0.1.0`, update introduces one breaking change to the trigger function:
+## Example
 
-`trigger(...pattern: HapticImpactType[])` → `trigger(pattern: HapticImpactType[], options?: HapticsOptions)`
+See the [development guide](CONTRIBUTING.md) to run the Expo Go demo.
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](LICENSE)
