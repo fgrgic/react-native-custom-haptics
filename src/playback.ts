@@ -43,6 +43,10 @@ function wait(run: Playback, ms: number) {
   });
 }
 
+function isDuration(value: unknown) {
+  return typeof value === 'number' && value >= 0 && value <= 2147483647;
+}
+
 export async function play(
   pattern: readonly Impact[],
   options?: HapticsOptions
@@ -52,15 +56,12 @@ export async function play(
   if (options?.platforms && !options.platforms.includes(os)) return;
   if (!pattern.length) return;
 
+  const { delay = 0 } = options ?? {};
+  if (!isDuration(delay)) throw new TypeError('Invalid haptic delay');
+
   const steps = [...pattern];
   for (const [index, step] of steps.entries()) {
-    if (
-      typeof step === 'number' &&
-      Number.isFinite(step) &&
-      step >= 0 &&
-      step <= 2147483647
-    )
-      continue;
+    if (isDuration(step)) continue;
     if (
       index % 2 === 0 &&
       typeof step === 'string' &&
@@ -73,6 +74,7 @@ export async function play(
   const run: Playback = {};
   replace(run);
   try {
+    if (delay > 0) await wait(run, delay);
     for (const [index, step] of steps.entries()) {
       if (current !== run) return;
       if (index % 2 === 1) {

@@ -4,6 +4,8 @@ Play a sequence of taps and pauses in Expo Go on iOS and Android. No provider, c
 
 ## Install
 
+Already using 1.x? See [Migrating from 1.x](#migrating-from-1x).
+
 In an Expo app with React 18 or later, run
 
 ```sh
@@ -49,6 +51,14 @@ JavaScript timers control the pauses. Busy apps can delay taps. Hardware and sys
 
 ## Playback
 
+To wait half a second before the first tap, pass `delay` in milliseconds to `play` or the hook’s `trigger` function.
+
+```ts
+play(['light', 100, 'heavy'], { delay: 500 });
+```
+
+The delay defaults to zero. During the wait, `isRunning` is true. Call `stop()` or start another sequence to cancel the pending taps. Delays outside 0 to 2,147,483,647 ms reject with a `TypeError`.
+
 - `play(pattern, options?)` starts a sequence and replaces any active one. Its promise resolves when playback finishes or stops. Invalid steps reject with a `TypeError`. Native failures also reject the promise.
 - `play(['heavy'], { platforms: ['android'] })` limits playback to Android. Empty patterns and excluded platforms leave current playback alone.
 - `stop()` cancels upcoming steps and requests cancellation of an active vibration. It cannot undo a tap already sent to the device.
@@ -58,9 +68,49 @@ TypeScript users can import `HapticImpactType` for a single step and `HapticsOpt
 
 ## Migrating from 1.x
 
-Remove the `HapticsProvider` wrapper when convenient. It still renders children. All screens now share one player, even across providers. Starting a new sequence interrupts the previous one. Call `stop()` on unmount if playback should end when you leave a screen.
+You can keep `HapticsProvider`, `useHaptics()`, and your existing valid patterns. Version 2 requires React 18 or later. If your app still uses React 17, stay on 1.x until you upgrade React.
 
-The hook requires React 18 or newer. Selection steps now use Expo's selection feedback. Vibrations finish before the next pause begins.
+Keep `expo-haptics` installed and upgrade the package.
+
+```sh
+npm install react-native-custom-haptics@2
+```
+
+### Optional cleanup
+
+You can remove the `HapticsProvider` wrapper. Keep the hook if your UI reads `isRunning`. If you only use `trigger`, you can simplify the call.
+
+**Before** (still works in 2.x)
+
+```tsx
+import { Button } from 'react-native';
+import { useHaptics } from 'react-native-custom-haptics';
+
+export function TapButton() {
+  const { trigger } = useHaptics();
+  return <Button title="Tap" onPress={() => trigger(['light', 100, 'heavy'])} />;
+}
+```
+
+**After**
+
+```tsx
+import { Button } from 'react-native';
+import { play } from 'react-native-custom-haptics';
+
+export function TapButton() {
+  return <Button title="Tap" onPress={() => play(['light', 100, 'heavy'])} />;
+}
+```
+
+To delay the first tap, pass `{ delay: 500 }` as the second argument to either function. A number at the start of a pattern still triggers a vibration.
+
+### Behavior changes to check
+
+- **Shared playback.** All screens share one player, even across providers. Starting a sequence replaces the active one. Calling `stop()` on any screen stops the shared player.
+- **Vibration timing.** Pauses now start after the vibration ends. In `['vibrate', 100, 'heavy']`, the heavy tap fires about 500 ms after playback starts. On iOS, allow about 400 ms for each vibration, even with a custom duration.
+- **Selection feedback.** The `'select'` step now uses Expo’s selection feedback. Check how it feels on a phone.
+- **Validation and errors.** `trigger()` now returns the same promise as `play()`. Both reject invalid steps with a `TypeError` before playback starts. If you build patterns dynamically, check that every pause is a number and handle rejections.
 
 ## Example
 
