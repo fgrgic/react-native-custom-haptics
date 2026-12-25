@@ -51,6 +51,8 @@ JavaScript timers control the pauses. Busy apps can delay taps. Hardware and sys
 
 ## Playback
 
+All screens share one player. Starting a sequence with `play()` or `trigger()` replaces the active one. Calling `stop()` from any screen stops playback across the app.
+
 To wait half a second before the first tap, pass `delay` in milliseconds to `play` or the hook’s `trigger` function.
 
 ```ts
@@ -59,12 +61,35 @@ play(['light', 100, 'heavy'], { delay: 500 });
 
 The delay defaults to zero. During the wait, `isRunning` is true. Call `stop()` or start another sequence to cancel the pending taps. Delays outside 0 to 2,147,483,647 ms reject with a `TypeError`.
 
-- `play(pattern, options?)` starts a sequence and replaces any active one. Its promise resolves when playback finishes or stops. Invalid steps reject with a `TypeError`. Native failures also reject the promise.
+- `play(pattern, options?)` starts a sequence. Its promise resolves when playback finishes or stops. Invalid steps reject with a `TypeError`. Native failures also reject the promise.
 - `play(['heavy'], { platforms: ['android'] })` limits playback to Android. Empty patterns and excluded platforms leave current playback alone.
 - `stop()` cancels upcoming steps and requests cancellation of an active vibration. It cannot undo a tap already sent to the device.
-- `useHaptics()` returns `{ trigger, stop, isRunning }`. Use it when your UI needs playback state. `trigger` calls the same player as `play`.
 
 TypeScript users can import `HapticImpactType` for a single step and `HapticsOptions` for playback options.
+
+### Show playback state with `useHaptics()`
+
+Use `isRunning` to show a Stop button while any sequence is active, including during the initial delay.
+
+```tsx
+import { Button } from 'react-native';
+import { useHaptics } from 'react-native-custom-haptics';
+
+export function PlaybackButton() {
+  const { trigger, stop, isRunning } = useHaptics();
+
+  if (isRunning) {
+    return <Button title="Stop" onPress={stop} />;
+  }
+
+  return (
+    <Button
+      title="Start"
+      onPress={() => trigger(['select', 1000, 'select', 1000, 'heavy'])}
+    />
+  );
+}
+```
 
 ## Migrating from 1.x
 
@@ -107,7 +132,7 @@ To delay the first tap, pass `{ delay: 500 }` as the second argument to either f
 
 ### Behavior changes to check
 
-- **Shared playback.** All screens share one player, even across providers. Starting a sequence replaces the active one. Calling `stop()` on any screen stops the shared player.
+- **Shared playback.** Separate providers now share [one player](#playback).
 - **Vibration timing.** Pauses now start after the vibration ends. In `['vibrate', 100, 'heavy']`, the heavy tap fires about 500 ms after playback starts. On iOS, allow about 400 ms for each vibration, even with a custom duration.
 - **Selection feedback.** The `'select'` step now uses Expo’s selection feedback. Check how it feels on a phone.
 - **Validation and errors.** `trigger()` now returns the same promise as `play()`. Both reject invalid steps with a `TypeError` before playback starts. If you build patterns dynamically, check that every pause is a number and handle rejections.
