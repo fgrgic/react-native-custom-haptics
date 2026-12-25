@@ -1,6 +1,6 @@
 {
   "name": "react-native-custom-haptics",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Play custom haptic sequences in Expo Go and React Native",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
