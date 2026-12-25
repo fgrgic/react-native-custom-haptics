@@ -1,37 +1,29 @@
 {
   "name": "react-native-custom-haptics",
   "version": "1.0.1",
-  "description": "Custom haptic patterns for React Native",
-  "main": "lib/commonjs/index",
-  "module": "lib/module/index",
-  "types": "lib/typescript/index.d.ts",
+  "description": "Play custom haptic sequences in Expo Go and React Native",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
   "react-native": "src/index",
   "source": "src/index",
   "files": [
     "src",
     "lib",
-    "android",
-    "ios",
-    "cpp",
-    "react-native-custom-haptics.podspec",
-    "!lib/typescript/example",
-    "!android/build",
-    "!ios/build",
-    "!**/__tests__",
-    "!**/__fixtures__",
-    "!**/__mocks__"
+    "!src/__tests__"
   ],
   "scripts": {
-    "test": "jest",
+    "test": "vitest run",
     "typescript": "tsc --noEmit",
-    "lint": "eslint \"**/*.{js,ts,tsx}\"",
-    "prepare": "bob build",
-    "release": "release-it",
-    "example": "yarn --cwd example",
-    "pods": "cd example && pod-install --quiet",
-    "bootstrap": "yarn example && yarn && yarn pods"
+    "lint": "eslint src example/src",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "bun run build",
+    "example": "bun run --cwd example start",
+    "release": "release-it"
   },
   "keywords": [
+    "expo",
+    "expo-go",
+    "haptics",
     "react-native",
     "ios",
     "android"
@@ -47,46 +39,27 @@
     "registry": "https://registry.npmjs.org/"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "^11.0.0",
-    "@react-native-community/eslint-config": "^2.0.0",
-    "@release-it/conventional-changelog": "^2.0.0",
-    "@types/jest": "^26.0.0",
-    "@types/react": "^18.0.9",
-    "@types/react-native": "^0.67.7",
-    "commitlint": "^11.0.0",
-    "eslint": "^7.2.0",
-    "eslint-config-prettier": "^7.0.0",
-    "eslint-plugin-prettier": "^3.1.3",
-    "expo-haptics": "^11.2.0",
-    "husky": "^6.0.0",
-    "jest": "^26.0.1",
-    "pod-install": "^0.1.0",
-    "prettier": "^2.0.5",
-    "react": "16.13.1",
-    "react-native": "0.63.4",
-    "react-native-builder-bob": "^0.18.0",
-    "release-it": "^14.2.2",
-    "typescript": "^4.1.3",
-    "expo": "^45.0.4",
-    "expo-application": "~4.1.0",
-    "expo-constants": "~13.1.1",
-    "expo-device": "~4.2.0",
-    "expo-modules-core": "~0.9.2",
-    "expo-updates": "~0.13.1",
-    "sentry-expo": "^4.2.0"
+    "expo": "~58.1.5",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "expo-haptics": "~58.0.8",
+    "typescript": "~6.0.3",
+    "@types/react": "~19.3.0",
+    "vitest": "^4",
+    "eslint": "^9",
+    "eslint-config-expo": "^58",
+    "prettier": "^3",
+    "husky": "^9",
+    "@commitlint/config-conventional": "^20",
+    "@commitlint/cli": "^20",
+    "release-it": "^19",
+    "@release-it/conventional-changelog": "^10"
   },
   "peerDependencies": {
     "expo": "*",
     "expo-haptics": "*",
-    "react": "*",
+    "react": ">=18",
     "react-native": "*"
-  },
-  "jest": {
-    "preset": "react-native",
-    "modulePathIgnorePatterns": [
-      "<rootDir>/example/node_modules",
-      "<rootDir>/lib/"
-    ]
   },
   "commitlint": {
     "extends": [
@@ -110,29 +83,6 @@
       }
     }
   },
-  "eslintConfig": {
-    "root": true,
-    "extends": [
-      "@react-native-community",
-      "prettier"
-    ],
-    "rules": {
-      "prettier/prettier": [
-        "error",
-        {
-          "quoteProps": "consistent",
-          "singleQuote": true,
-          "tabWidth": 2,
-          "trailingComma": "es5",
-          "useTabs": false
-        }
-      ]
-    }
-  },
-  "eslintIgnore": [
-    "node_modules/",
-    "lib/"
-  ],
   "prettier": {
     "quoteProps": "consistent",
     "singleQuote": true,
@@ -140,18 +90,8 @@
     "trailingComma": "es5",
     "useTabs": false
   },
-  "react-native-builder-bob": {
-    "source": "src",
-    "output": "lib",
-    "targets": [
-      "commonjs",
-      "module",
-      [
-        "typescript",
-        {
-          "project": "tsconfig.build.json"
-        }
-      ]
-    ]
-  }
+  "workspaces": [
+    "example"
+  ],
+  "packageManager": "bun@1.4.4"
 }

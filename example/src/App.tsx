@@ -1,14 +1,32 @@
-import * as React from 'react';
-
-import { StyleSheet, View, Text } from 'react-native';
-import Main from './Main';
-import { HapticsProvider } from 'react-native-custom-haptics';
+import { Button, StyleSheet, Text, View } from 'react-native';
+import { play, stop, useHaptics } from 'react-native-custom-haptics';
 
 export default function App() {
-  const [result, setResult] = React.useState<number | undefined>();
+  const { isRunning } = useHaptics();
   return (
-    <HapticsProvider>
-      <Main />
-    </HapticsProvider>
+    <View style={styles.container}>
+      <Text style={styles.title}>Custom haptics</Text>
+      <Text>{isRunning ? 'Playing' : 'Ready'}</Text>
+      <Button
+        title="Build up"
+        onPress={() => play(['light', 150, 'medium', 150, 'heavy'])}
+      />
+      <Button
+        title="Countdown"
+        onPress={() => play(['select', 1000, 'select', 1000, 'heavy'])}
+      />
+      <Button title="Stop" disabled={!isRunning} onPress={stop} />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    backgroundColor: 'white',
+  },
+  title: { fontSize: 26, fontWeight: '600' },
+});

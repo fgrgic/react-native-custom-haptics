@@ -18,6 +18,8 @@ type Platforms = 'android' | 'ios';
 
 /** Options for modifying trigger function */
 export interface HapticsOptions {
+  /** Milliseconds to wait before the first effect. Defaults to zero. */
+  delay?: number;
   /** Describes on which platforms the impact pattern should run */
   platforms?: Platforms[];
 }
